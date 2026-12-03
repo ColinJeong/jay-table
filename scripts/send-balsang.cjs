@@ -71,10 +71,13 @@ function mealNotification(menu, prediction, period) {
 
 async function main() {
   const [mode = 'preview', exampleDate] = process.argv.slice(2);
-  if (!['preview', 'morning', 'afternoon', 'test'].includes(mode)) throw new Error('Unknown notification mode.');
+  if (!['preview', 'morning', 'afternoon', 'test', 'test-morning'].includes(mode)) throw new Error('Unknown notification mode.');
   if (exampleDate && (mode !== 'preview' || !model.validDate(exampleDate))) throw new Error('Example date is only available in preview mode.');
-  const date = exampleDate || model.todayKorea();
+  const tomorrowTest = mode === 'test-morning';
+  const today = model.todayKorea();
+  const date = exampleDate || (tomorrowTest ? model.addDays(today, 1) : today);
   const menu = model.getMenu(date);
+  if (tomorrowTest && !menu) throw new Error('Tomorrow has no listed meal to test.');
   if (!menu && mode !== 'test') {
     console.log(`${date}: no listed meal. Skipped.`);
     return;
@@ -90,7 +93,7 @@ async function main() {
     return;
   }
   const notification = mode === 'test' ? {body: '밥상 알림이 잘 도착했어요.'}
-    : mealNotification(menu, prediction, mode);
+    : mealNotification(menu, prediction, tomorrowTest ? 'morning' : mode);
 
   const projectId = config?.firebase?.projectId;
   const fids = [...new Set((process.env.FCM_DEVICE_IDS || '').split(/[\s,]+/).filter(Boolean))];
@@ -109,7 +112,7 @@ async function main() {
       body: JSON.stringify({message: {
         fid,
         data: {kind: 'jay-balsang', ...notification, tag: mode === 'test' ? 'jay-test' : `jay-${date}-${mode}`},
-        webpush: {headers: {TTL: mode === 'test' ? '300' : '7200'}}
+        webpush: {headers: {TTL: mode === 'test' || tomorrowTest ? '300' : '7200'}}
       }})
     });
     if (!response.ok) throw new Error(`FCM returned HTTP ${response.status}.`);

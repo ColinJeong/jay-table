@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview today's morning and afternoon messages or send a test to the enrolled devices
+        description: Preview today's messages or send a connection or morning-message test
         type: choice
-        options: [preview, test]
+        options: [preview, test, test-morning]
         default: preview
 
 concurrency: jay-table-notifications
@@ -30,7 +30,7 @@ jobs:
       - run: node scripts/send-balsang.cjs preview
 
   send:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'test') || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'test' || inputs.mode == 'test-morning')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -39,6 +39,6 @@ jobs:
           persist-credentials: false
       - run: node scripts/send-balsang.cjs "$JAY_MODE"
         env:
-          JAY_MODE: ${{ github.event.schedule == '30 7 * * *' && 'morning' || github.event.schedule == '30 15 * * *' && 'afternoon' || 'test' }}
+          JAY_MODE: ${{ github.event.schedule == '30 7 * * *' && 'morning' || github.event.schedule == '30 15 * * *' && 'afternoon' || inputs.mode }}
           FCM_CREDENTIALS: ${{ secrets.JAY_FCM_CREDENTIALS }}
           FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

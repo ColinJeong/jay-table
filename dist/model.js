@@ -34,13 +34,13 @@ function makeMessage(p,date,today,guardian='엄마'){
  const when=relation(date,today);
  if(date<today)return p.hunger>=70?`${guardian}, 그날은 집에서 밥이 많이 생각났을 것 같아!`:p.hunger>=45?`${guardian}, 그날은 집에서 밥 생각이 났을 것 같아!`:`${guardian}, 그날은 집에서 조금 먹고 싶었을 것 같아!`;
  if(p.hunger>=70)return when==='오늘'?`${guardian}, 나 오늘 집 가서\n밥 많이 먹을 거야!`:`${guardian}, 나 ${when} 집에 가면\n밥 많이 먹고 싶을 것 같아!`;
- if(p.hunger>=45)return `${guardian}, ${when} 집에 가면\n밥 생각이 날 것 같아!`;
+ if(p.hunger>=45)return `${guardian}, ${when} 집에 가면\n밥 먹고 싶을 것 같아!`;
  return `${guardian}, ${when} 집에 가서는\n조금 먹고 싶을 것 같아!`;
 }
 function reasonFor(menu,p){
  const favorites=menu.lunch.filter((name,i)=>p.values[i]>=70);
- if(favorites.length)return `${favorites.slice(0,2).join(' · ')}. 좋아하는 메뉴가 있어요.`;
- return '좋아하는 메뉴가 적은 날이에요.';
+ if(favorites.length){const categories=[...new Set(menu.lunch.map((name,i)=>p.values[i]>=70?FOOD_NAMES[classify(name,menu.cats[i])]:null).filter(Boolean))];return `좋아하는 ${categories.slice(0,2).join('·')} 메뉴가 있어요.`;}
+ return '좋아하는 메뉴가 적어서, 집에 오면 밥을 더 찾을 것 같아요.';
 }
 function emptyState(date){
  if(!date.startsWith('2026-12'))return {title:'아직 식단이 도착하지 않았어요',text:'지금은 2026년 12월 식단을 볼 수 있어요.',kind:'missing'};
@@ -49,3 +49,11 @@ function emptyState(date){
  return {title:'오늘은 유치원 쉬는 날',text:'주말에는 등록된 급식이 없어요. 평일의 밥상을 골라보세요.',kind:'holiday'};
 }
 if(typeof module!=='undefined')module.exports={DEFAULTS,FOOD_NAMES,ALGORITHM,validDate,addDays,getMenu,classify,foodPreference,menuWeights,predict,appetiteLabel,relation,makeMessage,reasonFor,emptyState};
+
+const PREFERENCE_LABELS=Object.freeze({like:'좋아해요',neutral:'보통이에요',dislike:'안 좋아해요',unknown:'아직 몰라요'});
+function preferenceLevel(score,unknown=false){return unknown?'unknown':score>=70?'like':score<40?'dislike':'neutral'}
+function preferenceValue(level,previous,initial){return level===initial?previous:({like:95,neutral:50,dislike:20,unknown:50}[level]??50)}
+function preferenceOptions(selected){return Object.entries(PREFERENCE_LABELS).map(([value,label])=>`<option value="${value}" ${selected===value?'selected':''}>${label}</option>`).join('')}
+function appetiteLevel(h){return h>=70?'high':h>=45?'medium':'low'}
+function appetiteShort(h){return h>=70?'많이':h>=45?'보통':'조금'}
+if(typeof module!=='undefined')Object.assign(module.exports,{preferenceLevel,preferenceValue,appetiteLevel,appetiteShort});

@@ -21,3 +21,19 @@ assert(m.makeMessage(m.predict(day4),'2026-12-04','2026-12-03').includes('많이
 assert.equal(m.predict(day3,m.DEFAULTS,'yes').hunger,35);
 assert.equal(m.predict(day4).snackEffect,0);
 console.log('Passed: unknown intake gives a menu-based forecast, snack stays a secondary scenario.');
+
+assert.equal(m.preferenceValue('like',90,'like'),90,'saving unchanged choices preserves exact prior score');
+assert.equal(m.preferenceValue('unknown',95,'like'),50);
+assert.equal(m.preferenceLevel(50,true),'unknown');
+assert.equal(m.preferenceLevel(50,false),'neutral');
+assert.equal(m.appetiteLevel(44),'low');assert.equal(m.appetiteLevel(45),'medium');assert.equal(m.appetiteLevel(70),'high');
+const app=fs.readFileSync('dist/app.js','utf8');
+const legacy={prefs:{meat:90,cutlet:100,fish:95,ham:95,rice:50,other:20},records:{'2026-12-01':{lunch:'most',hunger:'low',note:'기존 기록',snapshot:{score:79,hunger:49,version:'jay-3'}}},overrides:{백미밥:{score:50,unknown:true,ham:false}}};
+context.localStorage={getItem:key=>key==='jay-table-v2'?JSON.stringify(legacy):null};
+vm.runInContext(app.slice(0,app.indexOf('let state=loadState()'))+'\nthis.migrated=loadState();',context);
+assert.equal(context.migrated.prefs.cutlet,100);assert.equal(context.migrated.unknownPrefs.rice,true);assert.equal(context.migrated.unknownPrefs.meat,false);assert.equal(context.migrated.records['2026-12-01'].snapshot.hunger,49);assert.equal(context.migrated.records['2026-12-01'].note,'기존 기록');assert.equal(context.migrated.overrides.백미밥.unknown,true);
+legacy.unknownPrefs={rice:false,fish:true};legacy.prefs.fish=50;
+vm.runInContext('this.migrated=loadState()',context);
+assert.equal(context.migrated.unknownPrefs.rice,false);assert.equal(context.migrated.unknownPrefs.fish,true);
+assert.equal(context.migrated.snack,'unknown');
+console.log('Passed: natural preference levels, unknown vs neutral persistence, exact-score compatibility, legacy records/snapshots, category thresholds.');

@@ -20,7 +20,10 @@ jobs:
       - name: Check prediction model
         run: node check.cjs
       - name: Check browser JavaScript syntax
-        run: node --check dist/app.js
+        run: |
+          node --check dist/app.js
+          node --check dist/push.js
+          node --check scripts/send-balsang.cjs
       - name: Check complete food imagery
         run: node scripts/check-food-assets.cjs
       - name: Generate fresh share entry
@@ -29,6 +32,8 @@ jobs:
         run: |
           node scripts/build-pwa.cjs
           node scripts/check-pwa.cjs
+          node scripts/send-balsang.cjs preview 2026-12-04
+          node scripts/send-balsang.cjs preview 2026-12-25
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

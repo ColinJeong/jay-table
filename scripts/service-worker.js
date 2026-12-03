@@ -3,6 +3,36 @@ const RUNTIME = CACHE + '-images';
 const BASE = new URL('./', self.location.href);
 const CORE = __PRECACHE__.map(path => new URL(path, BASE).href);
 const HOME = new URL('today.html', BASE).href;
+const firebaseConfig = __FIREBASE__;
+if (firebaseConfig) {
+  // WebKit expects a visible notification for each push, including when the app is open.
+  self.addEventListener('push', event => {
+    let data;
+    try { data = event.data?.json()?.data; } catch { return; }
+    if (data?.kind !== 'jay-balsang' || typeof data.body !== 'string') return;
+    event.stopImmediatePropagation();
+    event.waitUntil(self.registration.showNotification('재이의 밥상', {
+      body: data.body,
+      icon: new URL('assets/app-icon-192.png', BASE).href,
+      tag: data.tag,
+      data: {kind: 'jay-balsang'}
+    }));
+  });
+  self.addEventListener('notificationclick', event => {
+    if (event.notification.data?.kind !== 'jay-balsang') return;
+    event.stopImmediatePropagation();
+    event.notification.close();
+    event.waitUntil((async () => {
+      const windows = await self.clients.matchAll({type: 'window'});
+      const open = windows.find(window => window.url.startsWith(BASE.href));
+      return open ? open.focus() : self.clients.openWindow(HOME);
+    })());
+  });
+  importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
+  firebase.initializeApp(firebaseConfig);
+  firebase.messaging();
+}
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
   // Wait for existing app windows to close before switching the entire app version.

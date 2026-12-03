@@ -26,7 +26,13 @@ const caches={
  async keys(){return [...stores.keys()];},async delete(name){return stores.delete(name);}
 };
 const network=async req=>{if(!online)throw Error('offline');const res=new Response('network:'+key(req));Object.defineProperty(res,'type',{value:'basic'});return res;};
-vm.runInNewContext(fs.readFileSync(path.join(dist,'sw.js'),'utf8'),{URL,fetch:network,caches,self:{location:{href:base+'sw.js'},clients:{claim:async()=>claims++},addEventListener:(name,fn)=>handlers[name]=fn}});
+const worker=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
+const shown=[],opened=[];
+vm.runInNewContext(worker.replace(/const firebaseConfig = .*?;/,'const firebaseConfig = {};'),{
+ URL,fetch:network,caches,importScripts:()=>{},firebase:{initializeApp:()=>{},messaging:()=>{}},
+ self:{location:{href:base+'sw.js'},clients:{claim:async()=>claims++,matchAll:async()=>[],openWindow:async url=>opened.push(url)},
+ registration:{showNotification:async(title,options)=>shown.push({title,options})},addEventListener:(name,fn)=>handlers[name]=fn}
+});
 const lifecycle=async name=>{let work;handlers[name]({waitUntil:p=>work=p});await work;};
 const request=(file,mode='cors',destination='',method='GET')=>{let result;handlers.fetch({request:{url:new URL(file,base).href,method,mode,destination},respondWith:p=>result=p});return result;};
 (async()=>{
@@ -44,5 +50,12 @@ const request=(file,mode='cors',destination='',method='GET')=>{let result;handle
  assert((await(await request('assets/foods/food-001.png','cors','image')).text()).includes('network:'));
  await assert.rejects(request('assets/foods/food-002.png','cors','image'),/offline/);
  online=true;failPut=true;assert.equal((await request('assets/foods/food-003.png','cors','image')).status,200);
- console.log('Passed: install manifest/icons, scoped offline shell, image caching, quota fallback, cache cleanup, no push requests.');
+ let work, intercepted=false;
+ handlers.push({data:{json:()=>({data:{kind:'jay-balsang',body:'테스트 알림',tag:'jay-test'}})},
+  waitUntil:p=>work=p,stopImmediatePropagation:()=>intercepted=true});
+ await work;
+ assert(intercepted);assert.equal(shown[0].options.body,'테스트 알림');
+ handlers.notificationclick({notification:{data:shown[0].options.data,close:()=>{}},waitUntil:p=>work=p,stopImmediatePropagation:()=>{}});
+ await work;assert.deepEqual(opened,[base+'today.html']);
+ console.log('Passed: PWA install/offline behavior and visible push notification with a scoped click target.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

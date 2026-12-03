@@ -88,4 +88,15 @@ node scripts/check-pwa.cjs
 - 인터넷에 연결해 처음 열면 기본 화면·12월 식단·폰트·캐릭터를 저장합니다. 이후 오프라인에서도 식단, 예측, 로컬 취향·기록 기능을 사용할 수 있습니다. 음식 그림은 서비스 워커가 활성화된 후 요청한 것만 저장하며, 아직 저장되지 않은 그림에는 인터넷 연결이 필요합니다. 브라우저가 저장 공간을 비우면 다시 온라인으로 열어야 합니다.
 - `scripts/build-pwa.cjs`는 화면과 코드의 해시로 버전을 만들고 `dist/sw.js`를 생성합니다. 음식 카탈로그 전체를 미리 다운로드하지 않습니다. 새 버전은 기존 밥상 창을 모두 닫은 뒤 다시 열면 적용됩니다. 업데이트가 localStorage를 삭제하지 않습니다.
 - 취향과 기록은 브라우저/설치 앱의 저장 공간에 남습니다. 카카오톡·Safari·설치 앱 사이에서 기존 설정이 자동 이전된다고 보장하지 않습니다.
-- 푸시 알림, Firebase, 계정 생성, 서버 동기화는 이번 버전에 포함하지 않습니다.
+
+## 가족용 밥상 알림
+
+Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 러너를 사용합니다. 식단이 있는 날에 한국 시간 오후 3시 7분에 발송하도록 준비되어 있습니다. 알림 예보는 기본 취향으로 계산합니다. 기기에 저장한 취향이나 식사 기록은 전송하지 않습니다.
+
+1. Firebase에서 Spark 프로젝트와 웹 앱을 만들고 Cloud Messaging HTTP v1 API와 FCM Registration API를 확인합니다. Cloud Messaging → 웹 푸시 인증서에서 공개 키를 발급합니다.
+2. `dist/push-config.json`에 `{"firebase":{"apiKey":"…","appId":"…","projectId":"…","messagingSenderId":"…"},"vapidKey":"…"}` 형식으로 웹 설정과 **공개** VAPID 키를 넣고 배포합니다.
+3. 두 아이폰에서 밥상을 홈 화면 앱으로 연 뒤 취향 설정 → 밥상 알림에서 각각 등록하고 기기 코드를 복사합니다. 최대 두 코드를 GitHub Actions 시크릿 `JAY_FCM_DEVICE_IDS`에 줄바꿈으로 구분해 저장합니다. 기기를 다시 설치해 코드가 바뀌거나 알림을 끄면 이 목록을 갱신합니다.
+4. Google Cloud에서 푸시 전용 서비스 계정에 `roles/firebasecloudmessaging.admin`을 부여합니다. [Workload Identity Federation](https://github.com/google-github-actions/auth#setting-up-workload-identity-federation)으로 `ColinJeong/jay-table`의 `refs/heads/main`만 해당 계정을 사용할 수 있게 제한하고, `JAY_WIF_PROVIDER`와 `JAY_FCM_SERVICE_ACCOUNT`를 GitHub Actions 변수로 등록합니다. 장기 서비스 계정 키는 사용하지 않습니다.
+5. GitHub Actions의 **Jay Table notifications**에서 `test`를 한 번 실행해 두 기기의 수신을 확인합니다. 확인 후 `JAY_AUTO_PUSH=true`를 설정하면 예약 발송을 시작합니다. `preview`는 알림 문구만 출력합니다.
+
+GitHub Actions의 예약 실행은 지연될 수 있고, 공개 저장소에 60일간 활동이 없으면 예약이 비활성화됩니다. 2026년 12월 이후 식단은 새 데이터가 등록될 때까지 발송을 건너뜁니다.

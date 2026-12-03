@@ -1,0 +1,52 @@
+name: Jay Table notifications
+
+on:
+  schedule:
+    - cron: '7 6 * * *' # 15:07 in Korea
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview today's message or send a test to the enrolled devices
+        type: choice
+        options: [preview, test]
+        default: preview
+
+concurrency: jay-table-notifications
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/send-balsang.cjs preview
+
+  send:
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'test') || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.JAY_WIF_PROVIDER }}
+          service_account: ${{ vars.JAY_FCM_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+      - run: node scripts/send-balsang.cjs "$JAY_MODE"
+        env:
+          JAY_MODE: ${{ github.event_name == 'schedule' && 'forecast' || 'test' }}
+          FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

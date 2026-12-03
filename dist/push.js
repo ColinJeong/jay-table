@@ -25,9 +25,11 @@
           if (!await sdk.isSupported()) throw new Error('unsupported');
           const messaging = sdk.getMessaging(app.initializeApp(config.firebase));
           sdk.onRegistered(messaging, id => {
+            if (fid !== id) {
+              status.textContent = '이 기기가 등록됐어요. 기기 코드를 발송 설정에 추가하면 알림을 받을 수 있어요.';
+            }
             fid = id;
             try { localStorage.setItem(key, id); } catch { /* code remains available for this session */ }
-            status.textContent = '이 기기가 등록됐어요. 기기 코드를 발송 설정에 추가하면 알림을 받을 수 있어요.';
             render();
           });
           return {sdk, messaging};
@@ -87,11 +89,18 @@
     catch { code.focus(); code.select(); status.textContent = '선택한 기기 코드를 복사해 주세요.'; }
   };
 
+  const refresh = async () => {
+    const serviceWorkerRegistration = await navigator.serviceWorker.getRegistration();
+    if (!serviceWorkerRegistration?.active || !serviceWorkerRegistration.pushManager) return;
+    const {sdk, messaging} = await connect();
+    await sdk.register(messaging, {vapidKey: config.vapidKey, serviceWorkerRegistration});
+  };
+
   fetch('push-config.json').then(response => response.json()).then(settings => {
     if (!settings) return;
     config = settings;
     section.hidden = false;
     render();
-    if (fid && navigator.onLine) connect().catch(() => {});
+    if (fid && navigator.onLine && window.Notification?.permission === 'granted') refresh().catch(() => {});
   }).catch(() => {});
 })();

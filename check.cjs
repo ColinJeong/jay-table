@@ -37,3 +37,11 @@ vm.runInContext('this.migrated=loadState()',context);
 assert.equal(context.migrated.unknownPrefs.rice,false);assert.equal(context.migrated.unknownPrefs.fish,true);
 assert.equal(context.migrated.snack,'unknown');
 console.log('Passed: natural preference levels, unknown vs neutral persistence, exact-score compatibility, legacy records/snapshots, category thresholds.');
+
+for(const name of ['스팸구이','네모햄','깡통햄구이','캔햄','통조림 햄','런천미트','리챔구이'])assert.equal(m.classify(name,'meat'),'ham');
+for(const name of ['유부맑은국','햄치즈잼샌드위치','비엔나채소케첩조림'])assert.notEqual(m.classify(name,'other'),'ham');
+legacy.overrides['유부맑은국']={score:90,ham:true,unknown:false};
+vm.runInContext('this.migrated=loadState()',context);
+assert.equal(context.migrated.overrides['유부맑은국'].score,90,'retain explicit food preference when removing ham toggle');
+assert.equal(context.migrated.overrides['유부맑은국'].ham,undefined,'obsolete ham label is no longer applied to arbitrary food');
+console.log('Passed: canned-ham classification and removal of obsolete per-food ham tagging without losing preferences.');

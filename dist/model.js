@@ -7,7 +7,7 @@ function validDate(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const
 function addDays(date,amount){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+amount);return d.toISOString().slice(0,10)}
 function getMenu(date){return /^2026-12-\d\d$/.test(date)?MENUS[Number(date.slice(-2))]||null:null}
 function classify(name,fallback='other'){
- if(/네모햄|스팸/i.test(name))return 'ham';
+ if(/네모햄|스팸|깡통햄|캔햄|통조림\s*햄|런천미트|리챔/i.test(name))return 'ham';
  if(/돈까스|돈가스|포크커틀릿/.test(name))return 'cutlet';
  return fallback;
 }

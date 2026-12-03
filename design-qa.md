@@ -49,3 +49,20 @@ Actual iPhone Kakao chrome/keyboard, VoiceOver, device font enlargement and real
 ## Portrait spacing refinement
 
 The user rejected the v3 avatar assets; those were never deployed and are excluded from this change. Existing v2 portrait is framed closer using an image viewport: 150px base portrait inside the existing 106px area, 140px hungry portrait to keep the rice bowl visible. No layout height increase or prediction changes. Verified rendered normal state at 390×670 and 360×600 and hungry state at 390×670; no text overlap, clipped face or missing assets. Browser logs empty. Evidence: `qa/portrait-close-390.jpg`, `portrait-close-360.jpg`, `portrait-hungry-390.jpg`. Reduced-motion override retained. Result: passed.
+
+## Complete food catalog and input fixes
+
+User evidence: three supplied Kakao screenshots of December 11, the clipped native date input, and the irrelevant canned-ham checkbox in the tofu-soup preference dialog. Scope: preserve the current design and portrait; replace missing food placeholders, contain the date control, remove per-food ham tagging.
+
+Comparison evidence: `qa/food-dec11-comparison.jpg`, `food-date-comparison.jpg`, `food-preference-comparison.jpg`, opened and visually reviewed. Source images were cropped to app content (590×1010, excluding Kakao chrome) and normalized to 390×670 beside local Chrome captures. Browser font/control rendering differs from iOS; this comparison establishes the intended layout changes, not actual-device equivalence.
+
+- First three dishes now show jajang rice, tofu soup and fried dumplings. Expanded menu rows include side-dish pictures; breakfast and afternoon snack have labelled pictures. Food titles and editing controls remain available.
+- Exact menu-name mapping covers the December catalog. The deployment check rejects missing mappings or missing/invalid PNG files.
+- Date input uses an explicitly shrinkable grid cell, zero minimum inline width, border-box sizing and WebKit date-value styling. At 320×568 the dialog client/scroll widths were both 290px and the input was 250px. At 360×600 both widths were 330px and input 290px. No horizontal overflow. Selected December 11 and confirmed the correct menu.
+- Tofu-soup dialog contains only the food preference control and save action. The obsolete ham checkbox and helper are absent. Model checks verify canned-ham names and retain existing explicit food scores while dropping old ham tags.
+- Full menu and snacks inspected at 390×670; all displayed images loaded. Expanded rows also fit 320×568 with document width equal to viewport width. Evidence: `qa/food-expanded-390.jpg`.
+- Typography, sage/coral colors, forecast hierarchy and v2 portrait remain consistent; no new animation or prediction formula change.
+
+Limit: actual iPhone Kakao native date picker and keyboard were not available for direct testing. CSS addresses the reported WebKit intrinsic-width issue; browser-size checks are Chrome checks.
+
+Final catalog verification: 107 new individually generated and visually reviewed transparent PNGs saved; all 119 unique menu names pass `scripts/check-food-assets.cjs`. Model and migration tests, JavaScript syntax and whitespace checks pass. Result: passed within the browser/device limits above.

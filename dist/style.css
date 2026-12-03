@@ -18,3 +18,18 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:20px;background:v
 .is-hungry .mascot-crop .jay-mascot{width:140px;height:140px;margin-left:-70px;top:0;animation:none}
 .is-hungry .mascot-crop{animation:jay-hop 1.5s ease-in-out 3}
 .mascot-alert{right:-2px;top:-5px}
+/* WebKit date controls have an intrinsic minimum width unless explicitly reset. */
+.date-input-shell{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+#date-dialog{box-sizing:border-box;max-width:min(460px,calc(100vw - 28px));overflow-x:hidden}
+#date-input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:left}
+#date-input::-webkit-date-and-time-value{min-width:0;text-align:left}
+#date-input::-webkit-datetime-edit{min-width:0;padding:0}
+.meal-row>.meal-thumb{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.meal-row .role{width:28px}.meal-row{gap:6px}.meal-row .mini-tag{font-size:11px;padding:2px 4px}
+.snack-menu>div{display:block}.snack-menu dt{width:auto;margin:12px 0 4px;font-weight:600}
+.snack-menu dd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.snack-food{display:flex;align-items:center;gap:8px;margin:0;padding:6px 0;min-width:0}
+.snack-food img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.snack-food figcaption{font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#morning-snack{grid-template-columns:minmax(0,1fr)}
+@media(max-width:380px){.snack-menu dd{grid-template-columns:minmax(0,1fr)}}

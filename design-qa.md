@@ -45,3 +45,7 @@ Motion is limited to three 1.5s iterations on high-appetite days; reduced-motion
 ## Remaining validation limits
 
 Actual iPhone Kakao chrome/keyboard, VoiceOver, device font enlargement and real parent usability trials were not tested. Kakao share cache refresh is outside browser preview verification; OG metadata and public asset response are checked during deployment. Appetite is a transparent heuristic, not a validated intake forecast.
+
+## Portrait spacing refinement
+
+The user rejected the v3 avatar assets; those were never deployed and are excluded from this change. Existing v2 portrait is framed closer using an image viewport: 150px base portrait inside the existing 106px area, 140px hungry portrait to keep the rice bowl visible. No layout height increase or prediction changes. Verified rendered normal state at 390×670 and 360×600 and hungry state at 390×670; no text overlap, clipped face or missing assets. Browser logs empty. Evidence: `qa/portrait-close-390.jpg`, `portrait-close-360.jpg`, `portrait-hungry-390.jpg`. Reduced-motion override retained. Result: passed.

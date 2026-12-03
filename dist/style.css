@@ -11,3 +11,10 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:20px;background:v
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 .message-layout{min-height:100px;margin:8px 0}.mascot-stage{height:106px}.forecast-card{padding-top:16px}.reason-strip{padding-top:10px;padding-bottom:6px}.forecast-foot .text-button{min-height:44px}.food-title{max-width:100%}
 .pref-row{padding:6px 0}.calendar-day>span{font-size:13px}.guardian-setting{margin-top:12px;border-top:1px solid var(--line)}
+
+/* Frame the existing portrait closer so the face reads beside the message. */
+.mascot-crop{position:absolute;inset:0;overflow:hidden}
+.mascot-crop .jay-mascot{position:absolute;width:150px;height:150px;max-width:none;left:50%;margin-left:-75px;top:-1px;object-fit:contain}
+.is-hungry .mascot-crop .jay-mascot{width:140px;height:140px;margin-left:-70px;top:0;animation:none}
+.is-hungry .mascot-crop{animation:jay-hop 1.5s ease-in-out 3}
+.mascot-alert{right:-2px;top:-5px}

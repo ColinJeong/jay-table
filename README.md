@@ -42,3 +42,9 @@ node --check dist/app.js
 - 원본 식단 PDF, 기관명, 기존 호스팅 설정과 개인 기록은 공개 소스에 포함하지 않습니다.
 
 폰트와 아이콘 출처는 [ASSETS.md](ASSETS.md)를 참고하세요.
+
+## 공유 미리보기
+
+`dist/index.html`의 Open Graph 태그는 절대 HTTPS 이미지 주소를 사용합니다. 공유용 이미지는 `dist/assets/jay-share-v1.png`이며, 캐릭터 단독 이미지 대신 가로형 카드를 제공합니다. 이미지를 바꿀 때는 새 파일명을 사용해 기존 이미지 캐시와 구분하세요.
+
+이미 공유한 주소에 예전 카드가 남으면 [카카오 URL 메타정보 관리](https://developers.kakao.com/tool/debugger/sharing)에서 해당 주소를 조회하고 초기화할 수 있습니다. 기존 채팅 메시지는 새로 공유해야 할 수 있습니다.

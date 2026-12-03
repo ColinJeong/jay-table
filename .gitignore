@@ -7,3 +7,6 @@ qa/
 concepts/
 concepts-v2/
 *.pdf
+
+# Generated share entry, rebuilt in CI
+dist/today.html

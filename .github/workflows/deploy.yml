@@ -21,6 +21,8 @@ jobs:
         run: node check.cjs
       - name: Check browser JavaScript syntax
         run: node --check dist/app.js
+      - name: Generate fresh share entry
+        run: node scripts/build-share.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

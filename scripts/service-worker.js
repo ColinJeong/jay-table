@@ -13,7 +13,7 @@ if (firebaseConfig) {
     event.stopImmediatePropagation();
     event.waitUntil(self.registration.showNotification('재이의 밥상', {
       body: data.body,
-      icon: new URL('assets/app-icon-192.png', BASE).href,
+      icon: new URL('assets/jay-cream-192.png', BASE).href,
       tag: data.tag,
       data: {kind: 'jay-balsang'}
     }));

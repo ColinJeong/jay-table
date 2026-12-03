@@ -11,4 +11,4 @@
 - Current social preview: `dist/assets/jay-share-v2.png` (1734 × 907 RGB); built-in OpenAI ImageGen with the new character and a pale sage background. Korean title and subtitle are rasterized within the image.
 - Complete food catalog: `dist/assets/foods/food-001.png` through `food-107.png`, generated individually with built-in OpenAI ImageGen. Transparent pixel illustrations of the named meals, side dishes, breakfasts and snacks. `dist/food-images.js` maps all 119 distinct menu names to these and existing assets; closely equivalent rice, tea and yogurt items share illustrations. These are illustrative, not photographs of actual servings.
 
-- PWA icons: `assets/app-icon-180.png`, `app-icon-192.png`, `app-icon-512.png`, derived at platform icon sizes from the existing generated `white-rice.png`.
+- PWA icons: `assets/jay-cream-{180,192,512}.png`, resized from the selected ImageGen illustration of Jay holding a navy rice bowl on a cream background.

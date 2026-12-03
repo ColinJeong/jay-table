@@ -7,7 +7,7 @@ const files = ['index.html', 'today.html', 'manifest.webmanifest', 'push-config.
   ...[...html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"#]*)?)"/g)].map(match => match[1]),
   'assets/fonts/PretendardVariable.woff2', 'assets/white-rice.png',
   'assets/jay-v2.png', 'assets/jay-hungry-v2.png', 'assets/jay-calm-v2.png',
-  'assets/app-icon-180.png', 'assets/app-icon-192.png', 'assets/app-icon-512.png',
+  'assets/jay-cream-180.png', 'assets/jay-cream-192.png', 'assets/jay-cream-512.png',
   ...fs.readdirSync(path.join(dist, 'assets/icons')).filter(f => f.endsWith('.svg')).map(f => 'assets/icons/' + f)];
 const template = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
 const pushConfig = JSON.parse(fs.readFileSync(path.join(dist, 'push-config.json'), 'utf8'));

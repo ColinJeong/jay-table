@@ -53,10 +53,13 @@ const request=(file,mode='cors',destination='',method='GET')=>{let result;handle
  await assert.rejects(request('assets/foods/food-002.png','cors','image'),/offline/);
  online=true;failPut=true;assert.equal((await request('assets/foods/food-003.png','cors','image')).status,200);
  let work, intercepted=false;
- handlers.push({data:{json:()=>({data:{kind:'jay-balsang',body:'테스트 알림',tag:'jay-test'}})},
+ handlers.push({data:{json:()=>({data:{kind:'jay-balsang',title:'🍳 엄마, 오늘 아침 챙겨줘!',body:'아침 든든히 먹고 갈래!\n🍱 치즈달걀찜 · 🥣 호박수제비국',tag:'jay-morning'}})},
   waitUntil:p=>work=p,stopImmediatePropagation:()=>intercepted=true});
  await work;
- assert(intercepted);assert.equal(shown[0].options.body,'테스트 알림');
+ assert(intercepted);
+ assert.equal(shown[0].title,'🍳 엄마, 오늘 아침 챙겨줘!');
+ assert.equal(shown[0].options.body,'아침 든든히 먹고 갈래!\n🍱 치즈달걀찜 · 🥣 호박수제비국');
+ assert.equal(shown[0].options.tag,'jay-morning');
  handlers.notificationclick({notification:{data:shown[0].options.data,close:()=>{}},waitUntil:p=>work=p,stopImmediatePropagation:()=>{}});
  await work;assert.deepEqual(opened,[base+'today.html']);
  console.log('Passed: PWA install/offline behavior and visible push notification with a scoped click target.');

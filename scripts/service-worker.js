@@ -11,7 +11,8 @@ if (firebaseConfig) {
     try { data = event.data?.json()?.data; } catch { return; }
     if (data?.kind !== 'jay-balsang' || typeof data.body !== 'string') return;
     event.stopImmediatePropagation();
-    event.waitUntil(self.registration.showNotification('재이의 밥상', {
+    const title = typeof data.title === 'string' && data.title ? data.title : '재이의 밥상';
+    event.waitUntil(self.registration.showNotification(title, {
       body: data.body,
       icon: new URL('assets/jay-cream-192.png', BASE).href,
       tag: data.tag,

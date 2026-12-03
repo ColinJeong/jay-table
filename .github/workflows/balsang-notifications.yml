@@ -2,11 +2,14 @@ name: Jay Table notifications
 
 on:
   schedule:
-    - cron: '7 6 * * *' # 15:07 in Korea
+    - cron: '30 7 * * *'
+      timezone: Asia/Seoul
+    - cron: '30 15 * * *'
+      timezone: Asia/Seoul
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview today's message or send a test to the enrolled devices
+        description: Preview today's morning and afternoon messages or send a test to the enrolled devices
         type: choice
         options: [preview, test]
         default: preview
@@ -36,6 +39,6 @@ jobs:
           persist-credentials: false
       - run: node scripts/send-balsang.cjs "$JAY_MODE"
         env:
-          JAY_MODE: ${{ github.event_name == 'schedule' && 'forecast' || 'test' }}
+          JAY_MODE: ${{ github.event.schedule == '30 7 * * *' && 'morning' || github.event.schedule == '30 15 * * *' && 'afternoon' || 'test' }}
           FCM_CREDENTIALS: ${{ secrets.JAY_FCM_CREDENTIALS }}
           FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

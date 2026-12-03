@@ -33,13 +33,47 @@ async function getAccessToken(projectId) {
   return token;
 }
 
+function mealNotification(menu, prediction, period) {
+  const [, soup, main] = menu.lunch;
+  const mainName = main?.replace(/스팸/g, '네모햄');
+  const dishes = [mainName && `🍱 ${mainName}`, soup && `🥣 ${soup}`].filter(Boolean).join(' · ');
+  let title;
+  let message;
+  if (period === 'morning') {
+    if (prediction.score < 45) {
+      title = '🍳 엄마, 오늘 아침 챙겨줘!';
+      message = '점심엔 내가 좋아하는 메뉴가 별로 없어. 아침 든든히 먹고 갈래!';
+    } else if (prediction.score >= 70) {
+      title = '☀️ 엄마, 오늘 점심 기대돼!';
+      message = '내가 좋아하는 메뉴가 있어서 점심이 기대돼!';
+    } else {
+      title = '☀️ 엄마, 나 아침 먹고 갈게!';
+      message = '아침은 평소처럼 먹고 갈래.';
+    }
+  } else {
+    switch (model.appetiteLevel(prediction.hunger)) {
+      case 'high':
+        title = '🍚 엄마, 나 오늘 밥 많이 먹고 싶을 것 같아!';
+        message = '나 곧 집에 가. 오늘은 도착하면 바로 밥 먹고 싶을 것 같아!';
+        break;
+      case 'medium':
+        title = '🏠 엄마, 나 곧 집에 가!';
+        message = '집에 가면 평소처럼 밥 먹고 싶을 것 같아.';
+        break;
+      case 'low':
+        title = '👋 엄마, 이따 집에서 봐!';
+        message = '오늘은 집에 가서 조금 쉬었다 밥 먹고 싶을 것 같아.';
+        break;
+    }
+  }
+  return {title, body: [message, dishes].filter(Boolean).join('\n')};
+}
+
 async function main() {
   const [mode = 'preview', exampleDate] = process.argv.slice(2);
-  if (!['preview', 'forecast', 'test'].includes(mode)) throw new Error('Unknown notification mode.');
+  if (!['preview', 'morning', 'afternoon', 'test'].includes(mode)) throw new Error('Unknown notification mode.');
   if (exampleDate && (mode !== 'preview' || !model.validDate(exampleDate))) throw new Error('Example date is only available in preview mode.');
-  const date = exampleDate || new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date());
+  const date = exampleDate || model.todayKorea();
   const menu = model.getMenu(date);
   if (!menu && mode !== 'test') {
     console.log(`${date}: no listed meal. Skipped.`);
@@ -47,12 +81,16 @@ async function main() {
   }
 
   const prediction = menu && model.predict(menu);
-  const body = mode === 'test' ? '밥상 알림이 잘 도착했어요.'
-    : `${model.appetiteLabel(prediction.hunger)}. 오늘의 급식을 확인해 보세요.`;
   if (mode === 'preview') {
-    console.log(`${date}: ${body}`);
+    console.log(date);
+    for (const period of ['morning', 'afternoon']) {
+      const {title, body} = mealNotification(menu, prediction, period);
+      console.log(`${title}\n${body}`);
+    }
     return;
   }
+  const notification = mode === 'test' ? {body: '밥상 알림이 잘 도착했어요.'}
+    : mealNotification(menu, prediction, mode);
 
   const projectId = config?.firebase?.projectId;
   const fids = [...new Set((process.env.FCM_DEVICE_IDS || '').split(/[\s,]+/).filter(Boolean))];
@@ -70,7 +108,7 @@ async function main() {
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({message: {
         fid,
-        data: {kind: 'jay-balsang', body, tag: mode === 'test' ? 'jay-test' : `jay-${date}`},
+        data: {kind: 'jay-balsang', ...notification, tag: mode === 'test' ? 'jay-test' : `jay-${date}-${mode}`},
         webpush: {headers: {TTL: mode === 'test' ? '300' : '7200'}}
       }})
     });

@@ -91,12 +91,12 @@ node scripts/check-pwa.cjs
 
 ## 가족용 밥상 알림
 
-Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 러너를 사용합니다. 식단이 있는 날에 한국 시간 오후 3시 7분에 발송하도록 준비되어 있습니다. 알림 예보는 기본 취향으로 계산합니다. 기기에 저장한 취향이나 식사 기록은 전송하지 않습니다.
+Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 러너를 사용합니다. 유치원 급식이 있는 날에는 한국 시간 오전 7시 30분에 점심 취향 알림을, 오후 3시 30분에 귀가 후 식욕 예보를 보냅니다. 둘 다 점심의 메인 메뉴와 국을 표시합니다. 알림 예보는 기본 취향으로 계산합니다. 기기에 저장한 취향이나 식사 기록은 전송하지 않습니다.
 
 1. Firebase에서 Spark 프로젝트와 웹 앱을 만들고 Cloud Messaging HTTP v1 API와 FCM Registration API를 확인합니다. Cloud Messaging → 웹 푸시 인증서에서 공개 키를 발급합니다.
 2. `dist/push-config.json`에 `{"firebase":{"apiKey":"…","appId":"…","projectId":"…","messagingSenderId":"…"},"vapidKey":"…"}` 형식으로 웹 설정과 **공개** VAPID 키를 넣고 배포합니다.
 3. 두 아이폰에서 밥상을 홈 화면 앱으로 연 뒤 취향 설정 → 밥상 알림에서 각각 등록하고 기기 코드를 복사합니다. 최대 두 코드를 GitHub Actions 시크릿 `JAY_FCM_DEVICE_IDS`에 줄바꿈으로 구분해 저장합니다. 기기를 다시 설치해 코드가 바뀌거나 알림을 끄면 이 목록을 갱신합니다.
 4. Google Cloud에서 `jay-push-sender` 서비스 계정을 만들고 `cloudmessaging.messages.create` 권한만 포함하는 프로젝트 맞춤 역할을 부여합니다. 이 계정의 JSON 키는 GitHub Actions 시크릿 `JAY_FCM_CREDENTIALS`에 보관합니다. 승인된 배포 브랜치의 발송 작업에서만 이 키를 사용해 단기 토큰을 요청합니다. 키 파일은 저장소나 Pages 배포에 포함하지 않습니다. [Google Cloud의 키 관리 지침](https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys)을 따릅니다.
-5. GitHub Actions의 **Jay Table notifications**에서 `test`를 한 번 실행해 두 기기의 수신을 확인합니다. 확인 후 `JAY_AUTO_PUSH=true`를 설정하면 예약 발송을 시작합니다. `preview`는 알림 문구만 출력합니다.
+5. GitHub Actions의 **Jay Table notifications**에서 `test`를 한 번 실행해 두 기기의 수신을 확인합니다. 확인 후 `JAY_AUTO_PUSH=true`를 설정하면 예약 발송을 시작합니다. `preview`는 오전과 오후 알림 문구를 출력합니다.
 
 GitHub Actions의 예약 실행은 지연될 수 있고, 공개 저장소에 60일간 활동이 없으면 예약이 비활성화됩니다. 2026년 12월 이후 식단은 새 데이터가 등록될 때까지 발송을 건너뜁니다.

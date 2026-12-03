@@ -48,7 +48,7 @@ function emptyState(date){
  if(Number(date.slice(-2))>=28)return {title:'재이도 밥상도 잠깐 쉬어요',text:'12월 28~31일은 방과후과정 휴가기간이에요.',kind:'holiday'};
  return {title:'오늘은 유치원 쉬는 날',text:'주말에는 등록된 급식이 없어요. 평일의 밥상을 골라보세요.',kind:'holiday'};
 }
-if(typeof module!=='undefined')module.exports={DEFAULTS,FOOD_NAMES,ALGORITHM,validDate,addDays,getMenu,classify,foodPreference,menuWeights,predict,appetiteLabel,relation,makeMessage,reasonFor,emptyState};
+if(typeof module!=='undefined')module.exports={DEFAULTS,FOOD_NAMES,ALGORITHM,todayKorea,validDate,addDays,getMenu,classify,foodPreference,menuWeights,predict,appetiteLabel,relation,makeMessage,reasonFor,emptyState};
 
 const PREFERENCE_LABELS=Object.freeze({like:'좋아해요',neutral:'보통이에요',dislike:'안 좋아해요',unknown:'아직 몰라요'});
 function preferenceLevel(score,unknown=false){return unknown?'unknown':score>=70?'like':score<40?'dislike':'neutral'}

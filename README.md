@@ -2,7 +2,7 @@
 
 재이의 음식 취향으로 오늘의 급식과 집에 돌아왔을 때의 식욕을 예상하는 모바일 웹페이지입니다.
 
-**사이트:** https://colinjeong.github.io/jaei-table/
+**사이트:** https://colinjeong.github.io/jay-table/
 
 ## 기능
 

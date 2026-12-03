@@ -1,7 +1,7 @@
 /* A transparent preference heuristic, not a measurement of food intake. */
 const DEFAULTS=Object.freeze({meat:90,cutlet:100,fish:95,ham:95,rice:50,other:20});
 const FOOD_NAMES=Object.freeze({meat:'고기',cutlet:'돈까스',fish:'생선',ham:'네모햄',rice:'밥',other:'그 외 음식'});
-const ALGORITHM='jaei-3';
+const ALGORITHM='jay-3';
 function todayKorea(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function validDate(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const d=new Date(date+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===date}
 function addDays(date,amount){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+amount);return d.toISOString().slice(0,10)}

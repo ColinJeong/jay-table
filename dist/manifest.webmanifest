@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "재이의 밥상",
+  "short_name": "재이의 밥상",
+  "description": "재이의 취향으로 보는 오늘의 급식과 귀가 후 식욕 예보",
+  "lang": "ko",
+  "start_url": "./today.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf1eb",
+  "theme_color": "#edf1eb",
+  "icons": [
+    {"src": "assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

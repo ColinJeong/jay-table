@@ -25,6 +25,10 @@ jobs:
         run: node scripts/check-food-assets.cjs
       - name: Generate fresh share entry
         run: node scripts/build-share.cjs
+      - name: Build and check installable offline app
+        run: |
+          node scripts/build-pwa.cjs
+          node scripts/check-pwa.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

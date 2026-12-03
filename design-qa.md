@@ -66,3 +66,13 @@ Comparison evidence: `qa/food-dec11-comparison.jpg`, `food-date-comparison.jpg`,
 Limit: actual iPhone Kakao native date picker and keyboard were not available for direct testing. CSS addresses the reported WebKit intrinsic-width issue; browser-size checks are Chrome checks.
 
 Final catalog verification: 107 new individually generated and visually reviewed transparent PNGs saved; all 119 unique menu names pass `scripts/check-food-assets.cjs`. Model and migration tests, JavaScript syntax and whitespace checks pass. Result: passed within the browser/device limits above.
+
+## Home-screen app (PWA)
+
+Added a scoped manifest, 180/192/512px rice-bowl icons, standalone launch, safe-area padding, and a quiet installation link below the existing content. Installation help uses a labelled native dialog with Safari steps, an Android disclosure, and a copyable address. Supported browsers expose their native install prompt; installed standalone sessions hide the installation link. No notification permission or push subscription is requested.
+
+Service worker precaches the app shell, menu data, font, icons and portraits; food images cache only on request after activation. The generated version hashes the shell and worker so deployments update atomically after old app windows close. Cache cleanup is limited to this app's cache namespace; localStorage is untouched.
+
+Verification: model regression tests and PWA checks pass (manifest subpath resolution, icon dimensions, offline navigation, cache scope, image caching, quota failure fallback, unrelated-cache preservation). Chrome displayed the native install affordance. With the local HTTP server stopped, a previously unvisited `today.html?pwa-offline-check=1` navigation still rendered the forecast and all three previously cached food pictures. This checks origin-unavailable operation, not device airplane mode. Installation dialog fits 320×568 without horizontal overflow: viewport/document width 320px, dialog client/scroll widths 290px. Also inspected at 390×670. Evidence: `qa/pwa-install-320.jpg`, `pwa-install-390.jpg`, `pwa-server-offline.jpg`.
+
+Limits: actual iPhone home-screen installation, native Safari/Android install UI and safe-area behavior require device verification. Browser storage is separate across environments; the installation guide explains that Kakao preferences may not automatically transfer. Result: passed within those limits.

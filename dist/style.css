@@ -33,3 +33,15 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:20px;background:v
 .snack-food figcaption{font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 #morning-snack{grid-template-columns:minmax(0,1fr)}
 @media(max-width:380px){.snack-menu dd{grid-template-columns:minmax(0,1fr)}}
+.app-header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.app-shell{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.app-footer{padding:0 20px calc(24px + env(safe-area-inset-bottom,0px));color:var(--muted)}
+.app-footer>.text-button{font-size:13px}
+.install-intro{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.install-intro img{object-fit:contain;image-rendering:pixelated;background:var(--green);border-radius:16px}
+.install-intro p{font-size:17px;font-weight:600}
+#install-dialog ol{padding-left:22px;font-size:15px;line-height:1.7}
+#install-dialog li+li{margin-top:6px}
+.install-url-label{display:block;font-size:13px;color:var(--muted);margin-top:16px}
+#install-url{font-size:13px;min-width:0}#install-help details{border-top:1px solid var(--line);margin-top:8px}
+@media(display-mode:standalone){#open-install{display:none}body{background:var(--canvas)}}

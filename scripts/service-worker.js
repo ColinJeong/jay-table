@@ -1,0 +1,38 @@
+const CACHE = 'jay-table-__VERSION__';
+const RUNTIME = CACHE + '-images';
+const BASE = new URL('./', self.location.href);
+const CORE = __PRECACHE__.map(path => new URL(path, BASE).href);
+const HOME = new URL('today.html', BASE).href;
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
+  // Wait for existing app windows to close before switching the entire app version.
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('jay-table-') && key !== CACHE && key !== RUNTIME) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request, url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== BASE.origin || !url.pathname.startsWith(BASE.pathname)) return;
+  const path = url.pathname.slice(BASE.pathname.length);
+  if (request.mode === 'navigate' && ['', 'index.html', 'today.html'].includes(path)) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(HOME)) || fetch(request)));
+  } else if (CORE.includes(url.href)) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(request)) || fetch(request)));
+  } else if (request.destination === 'image' && path.startsWith('assets/')) {
+    const response = (async () => {
+      const cache = await caches.open(RUNTIME), saved = await cache.match(request);
+      if (saved) return saved;
+      const fresh = await fetch(request);
+      if (fresh.ok && fresh.type === 'basic') {
+        try { await cache.put(request, fresh.clone()); } catch { /* A full image cache must not break the page. */ }
+      }
+      return fresh;
+    })();
+    event.respondWith(response);
+  }
+});

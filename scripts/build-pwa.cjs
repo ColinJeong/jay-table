@@ -3,7 +3,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const dist = path.join(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-const files = ['index.html', 'today.html', 'manifest.webmanifest', 'push-config.json',
+const files = ['index.html', 'today.html', 'install.html', 'manifest.webmanifest', 'push-config.json',
   ...[...html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"#]*)?)"/g)].map(match => match[1]),
   'assets/fonts/PretendardVariable.woff2', 'assets/white-rice.png',
   'assets/jay-v2.png', 'assets/jay-hungry-v2.png', 'assets/jay-calm-v2.png',

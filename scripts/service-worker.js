@@ -34,8 +34,11 @@ if (firebaseConfig) {
   firebase.messaging();
 }
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
-  // Wait for existing app windows to close before switching the entire app version.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE.map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
@@ -49,7 +52,7 @@ self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== BASE.origin || !url.pathname.startsWith(BASE.pathname)) return;
   const path = url.pathname.slice(BASE.pathname.length);
-  if (request.mode === 'navigate' && ['', 'index.html', 'today.html'].includes(path)) {
+  if (request.mode === 'navigate' && ['', 'index.html', 'today.html', 'install.html'].includes(path)) {
     event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(HOME)) || fetch(request)));
   } else if (CORE.includes(url.href)) {
     event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(request)) || fetch(request)));

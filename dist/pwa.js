@@ -8,8 +8,12 @@
   updateDisplay();
   standalone.addEventListener('change', updateDisplay);
   button.onclick = () => dialog.showModal();
+  if (location.hash === '#install') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    dialog.showModal();
+  }
   const url = document.querySelector('#install-url');
-  url.value = new URL('today.html', location.href).href;
+  url.value = new URL('install.html#install', location.href).href;
   document.querySelector('#copy-install-url').onclick = async () => {
     try { await navigator.clipboard.writeText(url.value); toast('주소를 복사했어요. Safari에서 열어 주세요.'); }
     catch { url.focus(); url.select(); toast('선택된 주소를 길게 눌러 복사해 주세요.'); }

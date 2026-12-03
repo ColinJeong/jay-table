@@ -10,16 +10,18 @@ for(const size of [192,512]){
  const icon=manifest.icons.find(i=>i.sizes===`${size}x${size}`);assert(icon);
  const png=fs.readFileSync(path.join(dist,icon.src));assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);
 }
-for(const file of ['index.html','today.html']){
+for(const file of ['index.html','today.html','install.html']){
  const html=fs.readFileSync(path.join(dist,file),'utf8');
- assert(html.includes('rel="manifest"'));assert(html.includes('apple-touch-icon'));assert(html.includes('pwa.js?v=1'));
+ assert(html.includes('rel="manifest"'));assert(html.includes('apple-touch-icon'));assert(html.includes('pwa.js?v=2'));
+ const preview=html.match(/class="install-intro"><img src="([^"]+)"/);
+ assert.equal(preview?.[1],manifest.icons.find(icon=>icon.sizes==='192x192').src);
  assert(!/Notification\.requestPermission|pushManager/.test(fs.readFileSync(path.join(dist,'pwa.js'),'utf8')));
 }
 const handlers={}, stores=new Map();let online=true,claims=0,failPut=false;
 const key=r=>typeof r==='string'?r:r.url;
 const caches={
  async open(name){if(!stores.has(name))stores.set(name,new Map());const map=stores.get(name);return {
-  async addAll(urls){for(const url of urls){const file=new URL(url).pathname.replace('/jay-table/','');map.set(url,new Response(fs.readFileSync(path.join(dist,file))));}},
+  async addAll(urls){for(const url of urls){assert.equal(url.cache,'reload');const file=new URL(url.url).pathname.replace('/jay-table/','');map.set(url.url,new Response(fs.readFileSync(path.join(dist,file))));}},
   async match(req){return map.get(key(req))?.clone();},
   async put(req,res){if(failPut)throw Error('quota');map.set(key(req),res.clone());}
  };},
@@ -29,8 +31,8 @@ const network=async req=>{if(!online)throw Error('offline');const res=new Respon
 const worker=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
 const shown=[],opened=[];
 vm.runInNewContext(worker.replace(/const firebaseConfig = .*?;/,'const firebaseConfig = {};'),{
- URL,fetch:network,caches,importScripts:()=>{},firebase:{initializeApp:()=>{},messaging:()=>{}},
- self:{location:{href:base+'sw.js'},clients:{claim:async()=>claims++,matchAll:async()=>[],openWindow:async url=>opened.push(url)},
+ URL,Request,fetch:network,caches,importScripts:()=>{},firebase:{initializeApp:()=>{},messaging:()=>{}},
+ self:{skipWaiting:async()=>{assert([...stores.values()][0].has(base+'install.html'));},location:{href:base+'sw.js'},clients:{claim:async()=>claims++,matchAll:async()=>[],openWindow:async url=>opened.push(url)},
  registration:{showNotification:async(title,options)=>shown.push({title,options})},addEventListener:(name,fn)=>handlers[name]=fn}
 });
 const lifecycle=async name=>{let work;handlers[name]({waitUntil:p=>work=p});await work;};
@@ -42,7 +44,7 @@ const request=(file,mode='cors',destination='',method='GET')=>{let result;handle
  stores.set('another-app-cache',new Map());stores.set('jay-table-old',new Map());
  await lifecycle('activate');assert.equal(claims,1);assert(stores.has('another-app-cache'));assert(!stores.has('jay-table-old'));
  online=false;
- for(const route of ['./','index.html','today.html?share=1'])assert((await(await request(route,'navigate')).text()).includes('재이의 밥상'));
+ for(const route of ['./','index.html','today.html?share=1','install.html'])assert((await(await request(route,'navigate')).text()).includes('재이의 밥상'));
  assert((await(await request('menu.js')).text()).includes('MENUS'));
  assert.equal(request('missing.js'),undefined,'do not return HTML for missing scripts');
  assert.equal(request('../other-site/','navigate'),undefined);assert.equal(request('https://other.example/','navigate'),undefined);assert.equal(request('./','navigate','','POST'),undefined);

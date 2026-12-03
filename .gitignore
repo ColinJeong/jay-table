@@ -10,4 +10,5 @@ concepts-v2/
 
 # Generated share entry, rebuilt in CI
 dist/today.html
+dist/install.html
 dist/sw.js

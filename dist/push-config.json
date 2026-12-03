@@ -1,1 +1,9 @@
-null
+{
+  "firebase": {
+    "apiKey": "AIzaSyA3ciQTwulnJ8IxwCXA5NKuUJOyHd5J6Fs",
+    "projectId": "jay-table",
+    "messagingSenderId": "867689737456",
+    "appId": "1:867689737456:web:bab10abf7740497ad82635"
+  },
+  "vapidKey": "BMknY7iVY9sBrVJre_f6dTndAxNh_qbqDOW1_d-t1Stu5sxiRNHgCNbYfMPpXFh3qNZB4xeuMz2YcXhhIu8sHHs"
+}

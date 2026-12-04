@@ -10,7 +10,7 @@ on:
       mode:
         description: Preview, validate Firebase, send a test, or send today's afternoon alert
         type: choice
-        options: [preview, check, test, test-morning, afternoon]
+        options: [preview, check, test, test-morning, afternoon, scheduled-morning, scheduled-afternoon]
         default: preview
 
 concurrency: jay-table-notifications
@@ -29,7 +29,16 @@ jobs:
       - run: node scripts/send-balsang.cjs preview
 
   send:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || inputs.mode == 'test' || inputs.mode == 'test-morning' || inputs.mode == 'afternoon')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
+    if: >-
+      github.ref == 'refs/heads/main' && (
+        (github.event_name == 'workflow_dispatch' &&
+         contains(fromJSON('["check", "test", "test-morning", "afternoon"]'), inputs.mode)) ||
+        (vars.JAY_AUTO_PUSH == 'true' && (
+          (github.event_name == 'schedule' && vars.JAY_PUSH_SCHEDULER != 'cloudflare') ||
+          (github.event_name == 'workflow_dispatch' && vars.JAY_PUSH_SCHEDULER == 'cloudflare' &&
+           contains(fromJSON('["scheduled-morning", "scheduled-afternoon"]'), inputs.mode))
+        ))
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -38,6 +47,6 @@ jobs:
           persist-credentials: false
       - run: node scripts/send-balsang.cjs "$JAY_MODE"
         env:
-          JAY_MODE: ${{ github.event.schedule == '30 22 * * 0-6' && 'morning' || github.event.schedule == '30 6 * * 0-6' && 'afternoon' || inputs.mode }}
+          JAY_MODE: ${{ (github.event.schedule == '30 22 * * 0-6' || inputs.mode == 'scheduled-morning') && 'morning' || (github.event.schedule == '30 6 * * 0-6' || inputs.mode == 'scheduled-afternoon') && 'afternoon' || inputs.mode }}
           FCM_CREDENTIALS: ${{ secrets.JAY_FCM_CREDENTIALS }}
           FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

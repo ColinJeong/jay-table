@@ -99,4 +99,6 @@ Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 �
 4. Google Cloud에서 `jay-push-sender` 서비스 계정을 만들고 `cloudmessaging.messages.create` 권한만 포함하는 프로젝트 맞춤 역할을 부여합니다. 이 계정의 JSON 키는 GitHub Actions 시크릿 `JAY_FCM_CREDENTIALS`에 보관합니다. 승인된 배포 브랜치의 발송 작업에서만 이 키를 사용해 단기 토큰을 요청합니다. 키 파일은 저장소나 Pages 배포에 포함하지 않습니다. [Google Cloud의 키 관리 지침](https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys)을 따릅니다.
 5. GitHub Actions의 **Jay Table notifications**에서 `test`를 한 번 실행해 두 기기의 수신을 확인합니다. 확인 후 `JAY_AUTO_PUSH=true`를 설정하면 예약 발송을 시작합니다. `preview`는 오전과 오후 알림 문구를 출력합니다.
 
+Cloudflare에서 예약을 시작하려면 `scheduler/wrangler.toml`과 `scheduler/worker.mjs`를 Workers에 배포합니다. `ColinJeong/jay-table` 저장소의 Actions 쓰기 권한이 있는 세분화 토큰은 Worker의 `JAY_ACTIONS_TOKEN` 시크릿에 저장합니다. 발송 전에는 Worker에 임시로 `*/5 * * * *` 예약을 등록해 GitHub의 `check` 실행에서 두 기기가 검증되는지 확인합니다. 임시 예약을 지우고 GitHub 저장소 변수 `JAY_PUSH_SCHEDULER=cloudflare`를 설정하면 두 정기 예약을 Cloudflare가 시작합니다. `JAY_AUTO_PUSH`는 양쪽 예약의 발송 스위치입니다.
+
 GitHub Actions의 예약 실행은 지연될 수 있고, 공개 저장소에 60일간 활동이 없으면 예약이 비활성화됩니다. 2026년 12월 이후 식단은 새 데이터가 등록될 때까지 발송을 건너뜁니다.

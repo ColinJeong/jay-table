@@ -71,14 +71,15 @@ function mealNotification(menu, prediction, period) {
 
 async function main() {
   const [mode = 'preview', exampleDate] = process.argv.slice(2);
-  if (!['preview', 'morning', 'afternoon', 'test', 'test-morning'].includes(mode)) throw new Error('Unknown notification mode.');
+  if (!['preview', 'morning', 'afternoon', 'test', 'test-morning', 'check'].includes(mode)) throw new Error('Unknown notification mode.');
   if (exampleDate && (mode !== 'preview' || !model.validDate(exampleDate))) throw new Error('Example date is only available in preview mode.');
   const tomorrowTest = mode === 'test-morning';
+  const validationOnly = mode === 'check';
   const today = model.todayKorea();
   const date = exampleDate || (tomorrowTest ? model.addDays(today, 1) : today);
   const menu = model.getMenu(date);
   if (tomorrowTest && !menu) throw new Error('Tomorrow has no listed meal to test.');
-  if (!menu && mode !== 'test') {
+  if (!menu && mode !== 'test' && !validationOnly) {
     console.log(`${date}: no listed meal. Skipped.`);
     return;
   }
@@ -92,8 +93,9 @@ async function main() {
     }
     return;
   }
-  const notification = mode === 'test' ? {body: '밥상 알림이 잘 도착했어요.'}
-    : mealNotification(menu, prediction, tomorrowTest ? 'morning' : mode);
+  const period = tomorrowTest || validationOnly ? 'morning' : mode;
+  const notification = mode === 'test' || !menu ? {body: '밥상 알림이 잘 도착했어요.'}
+    : mealNotification(menu, prediction, period);
 
   const projectId = config?.firebase?.projectId;
   const fids = [...new Set((process.env.FCM_DEVICE_IDS || '').split(/[\s,]+/).filter(Boolean))];
@@ -109,7 +111,7 @@ async function main() {
       method: 'POST',
       headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
       signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({message: {
+      body: JSON.stringify({validate_only: validationOnly, message: {
         fid,
         data: {kind: 'jay-balsang', ...notification, tag: mode === 'test' ? 'jay-test' : `jay-${date}-${mode}`},
         webpush: {headers: {TTL: mode === 'test' || tomorrowTest ? '300' : '7200'}}
@@ -117,7 +119,10 @@ async function main() {
     });
     if (!response.ok) throw new Error(`FCM returned HTTP ${response.status}.`);
   }));
-  console.log(`FCM accepted ${sent.filter(result => result.status === 'fulfilled').length}/${fids.length} messages.`);
+  const accepted = sent.filter(result => result.status === 'fulfilled').length;
+  console.log(validationOnly
+    ? `FCM validated ${accepted}/${fids.length} devices without delivery.`
+    : `FCM accepted ${accepted}/${fids.length} messages.`);
   for (const [index, result] of sent.entries()) {
     if (result.status === 'rejected') {
       console.error(`Delivery request for device ${index + 1} failed.`, result.reason.message);

@@ -3,14 +3,15 @@ name: Jay Table notifications
 on:
   schedule:
     # GitHub schedules these expressions in UTC. The sender uses the Korea date.
-    - cron: '30 22 * * *' # 07:30 KST the following day
-    - cron: '30 6 * * *'  # 15:30 KST
+    - cron: '30 22 * * 0-6' # 07:30 KST the following day
+    - cron: '30 6 * * 0-6'  # 15:30 KST
+    - cron: '*/5 8 4 12 *' # Temporary scheduler check, with no delivery
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview today's messages or send a connection or morning-message test
+        description: Preview, validate Firebase without delivery, or send a test
         type: choice
-        options: [preview, test, test-morning]
+        options: [preview, check, test, test-morning]
         default: preview
 
 concurrency: jay-table-notifications
@@ -29,7 +30,7 @@ jobs:
       - run: node scripts/send-balsang.cjs preview
 
   send:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'test' || inputs.mode == 'test-morning')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || inputs.mode == 'test' || inputs.mode == 'test-morning')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -38,6 +39,6 @@ jobs:
           persist-credentials: false
       - run: node scripts/send-balsang.cjs "$JAY_MODE"
         env:
-          JAY_MODE: ${{ github.event.schedule == '30 22 * * *' && 'morning' || github.event.schedule == '30 6 * * *' && 'afternoon' || inputs.mode }}
+          JAY_MODE: ${{ github.event.schedule == '30 22 * * 0-6' && 'morning' || github.event.schedule == '30 6 * * 0-6' && 'afternoon' || github.event.schedule == '*/5 8 4 12 *' && 'check' || inputs.mode }}
           FCM_CREDENTIALS: ${{ secrets.JAY_FCM_CREDENTIALS }}
           FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

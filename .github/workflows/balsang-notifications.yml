@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview, validate Firebase without delivery, or send a test
+        description: Preview, validate Firebase, send a test, or send today's afternoon alert
         type: choice
-        options: [preview, check, test, test-morning]
+        options: [preview, check, test, test-morning, afternoon]
         default: preview
 
 concurrency: jay-table-notifications
@@ -29,7 +29,7 @@ jobs:
       - run: node scripts/send-balsang.cjs preview
 
   send:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || inputs.mode == 'test' || inputs.mode == 'test-morning')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || inputs.mode == 'test' || inputs.mode == 'test-morning' || inputs.mode == 'afternoon')) || (github.event_name == 'schedule' && vars.JAY_AUTO_PUSH == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

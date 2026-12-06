@@ -71,12 +71,25 @@ function mealNotification(menu, prediction, period) {
 
 async function main() {
   const [mode = 'preview', exampleDate] = process.argv.slice(2);
-  if (!['preview', 'morning', 'afternoon', 'test', 'test-morning', 'check'].includes(mode)) throw new Error('Unknown notification mode.');
+  if (!['preview', 'morning', 'afternoon', 'test', 'test-morning', 'check', 'scheduled-morning', 'scheduled-afternoon'].includes(mode)) throw new Error('Unknown notification mode.');
   if (exampleDate && (mode !== 'preview' || !model.validDate(exampleDate))) throw new Error('Example date is only available in preview mode.');
   const tomorrowTest = mode === 'test-morning';
   const validationOnly = mode === 'check';
   const today = model.todayKorea();
   const date = exampleDate || (tomorrowTest ? model.addDays(today, 1) : today);
+  const scheduled = mode.startsWith('scheduled-');
+  const period = tomorrowTest || validationOnly ? 'morning' : mode.replace(/^scheduled-/, '');
+  let expiresAt;
+  if (scheduled) {
+    const scheduledTime = period === 'morning' ? '07:30' : '15:30';
+    const startsAt = Date.parse(`${date}T${scheduledTime}:00+09:00`);
+    expiresAt = startsAt + 30 * 60 * 1000;
+    const now = Date.now();
+    if (now < startsAt || now >= expiresAt) {
+      console.log(`${date} ${scheduledTime} KST: outside the scheduled delivery window. Skipped.`);
+      return;
+    }
+  }
   const menu = model.getMenu(date);
   if (tomorrowTest && !menu) throw new Error('Tomorrow has no listed meal to test.');
   if (!menu && mode !== 'test' && !validationOnly) {
@@ -93,7 +106,6 @@ async function main() {
     }
     return;
   }
-  const period = tomorrowTest || validationOnly ? 'morning' : mode;
   const notification = mode === 'test' || !menu ? {body: '밥상 알림이 잘 도착했어요.'}
     : mealNotification(menu, prediction, period);
 
@@ -104,6 +116,12 @@ async function main() {
     throw new Error('A configured Firebase project and one or two enrolled device codes are required.');
   }
   const token = await getAccessToken(projectId);
+  const ttl = scheduled ? String(Math.floor((expiresAt - Date.now()) / 1000))
+    : mode === 'test' || tomorrowTest ? '300' : '7200';
+  if (scheduled && Number(ttl) < 1) {
+    console.log(`${date}: scheduled delivery window expired before sending. Skipped.`);
+    return;
+  }
 
   const endpoint = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
   const sent = await Promise.allSettled(fids.map(async fid => {
@@ -113,8 +131,8 @@ async function main() {
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({validate_only: validationOnly, message: {
         fid,
-        data: {kind: 'jay-balsang', ...notification, tag: mode === 'test' ? 'jay-test' : `jay-${date}-${mode}`},
-        webpush: {headers: {TTL: mode === 'test' || tomorrowTest ? '300' : '7200'}}
+        data: {kind: 'jay-balsang', ...notification, tag: mode === 'test' ? 'jay-test' : `jay-${date}-${scheduled ? period : mode}`},
+        webpush: {headers: {TTL: ttl}}
       }})
     });
     if (!response.ok) throw new Error(`FCM returned HTTP ${response.status}.`);

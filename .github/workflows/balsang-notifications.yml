@@ -47,6 +47,6 @@ jobs:
           persist-credentials: false
       - run: node scripts/send-balsang.cjs "$JAY_MODE"
         env:
-          JAY_MODE: ${{ (github.event.schedule == '30 22 * * 0-6' || inputs.mode == 'scheduled-morning') && 'morning' || (github.event.schedule == '30 6 * * 0-6' || inputs.mode == 'scheduled-afternoon') && 'afternoon' || inputs.mode }}
+          JAY_MODE: ${{ (github.event.schedule == '30 22 * * 0-6' || inputs.mode == 'scheduled-morning') && 'scheduled-morning' || (github.event.schedule == '30 6 * * 0-6' || inputs.mode == 'scheduled-afternoon') && 'scheduled-afternoon' || inputs.mode }}
           FCM_CREDENTIALS: ${{ secrets.JAY_FCM_CREDENTIALS }}
           FCM_DEVICE_IDS: ${{ secrets.JAY_FCM_DEVICE_IDS }}

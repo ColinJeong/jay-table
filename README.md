@@ -91,7 +91,7 @@ node scripts/check-pwa.cjs
 
 ## 가족용 밥상 알림
 
-Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 러너를 사용합니다. 유치원 급식이 있는 날에는 한국 시간 오전 7시 30분에 점심 취향 알림을, 오후 3시 30분에 귀가 후 식욕 예보를 보냅니다. 둘 다 점심의 메인 메뉴와 국을 표시합니다. 알림 예보는 기본 취향으로 계산합니다. 기기에 저장한 취향이나 식사 기록은 전송하지 않습니다.
+Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 러너를 사용합니다. 유치원 급식이 있는 날에는 한국 시간 오전 7시 30분에 점심 취향 알림을, 오후 3시 30분에 귀가 후 식욕 예보를 보냅니다. 둘 다 점심의 메인 메뉴와 국을 표시합니다. 정기 알림은 예약 시각부터 30분 안에만 발송을 시도하고 그 시각에 만료됩니다. 알림 예보는 기본 취향으로 계산합니다. 기기에 저장한 취향이나 식사 기록은 전송하지 않습니다.
 
 1. Firebase에서 Spark 프로젝트와 웹 앱을 만들고 Cloud Messaging HTTP v1 API와 FCM Registration API를 확인합니다. Cloud Messaging → 웹 푸시 인증서에서 공개 키를 발급합니다.
 2. `dist/push-config.json`에 `{"firebase":{"apiKey":"…","appId":"…","projectId":"…","messagingSenderId":"…"},"vapidKey":"…"}` 형식으로 웹 설정과 **공개** VAPID 키를 넣고 배포합니다.

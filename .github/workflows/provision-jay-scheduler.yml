@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: Install with a validation-only cron, or activate the two daily crons
+        description: Install a validation-only cron, check the GitHub token, or activate daily crons
         type: choice
-        options: [verify, activate]
+        options: [verify, check-token, activate]
         default: verify
       account_id:
         description: Cloudflare account ID

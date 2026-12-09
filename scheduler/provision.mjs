@@ -1,6 +1,11 @@
 import {readFileSync} from 'node:fs';
+import worker from './worker.mjs';
 
 const [stage] = process.argv.slice(2);
+if (stage === 'check-token') {
+  await worker.scheduled({cron: '*/5 * * * *'}, process.env);
+  process.exit(0);
+}
 const {CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, JAY_ACTIONS_TOKEN} = process.env;
 if (!['verify', 'activate'].includes(stage) || !/^[a-f0-9]{32}$/.test(CLOUDFLARE_ACCOUNT_ID ?? '') ||
     !CLOUDFLARE_API_TOKEN || (stage === 'verify' && !JAY_ACTIONS_TOKEN)) {

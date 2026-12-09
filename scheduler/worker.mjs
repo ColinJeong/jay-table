@@ -17,7 +17,7 @@ export default {
         'User-Agent': 'jay-table-scheduler',
         'X-GitHub-Api-Version': '2026-03-10'
       },
-      redirect: 'error',
+      redirect: 'manual',
       body: JSON.stringify({ref: 'main', inputs: {mode}})
     });
     if (!response.ok) {

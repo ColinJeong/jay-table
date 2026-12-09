@@ -101,4 +101,6 @@ Firebase Spark의 Cloud Messaging과 공개 저장소의 GitHub Actions 표준 �
 
 Cloudflare에서 예약을 시작하려면 `scheduler/wrangler.toml`과 `scheduler/worker.mjs`를 Workers에 배포합니다. `ColinJeong/jay-table` 저장소의 Actions 쓰기 권한이 있는 세분화 토큰은 Worker의 `JAY_ACTIONS_TOKEN` 시크릿에 저장합니다. 발송 전에는 Worker에 임시로 `*/5 * * * *` 예약을 등록해 GitHub의 `check` 실행에서 두 기기가 검증되는지 확인합니다. 임시 예약을 지우고 GitHub 저장소 변수 `JAY_PUSH_SCHEDULER=cloudflare`를 설정하면 두 정기 예약을 Cloudflare가 시작합니다. `JAY_AUTO_PUSH`는 양쪽 예약의 발송 스위치입니다.
 
+Mac 브라우저 없이 설정할 때는 GitHub Actions 시크릿에 임시 Cloudflare Workers Scripts 편집 토큰(`JAY_CLOUDFLARE_API_TOKEN`)과 밥상 저장소 전용 GitHub 토큰(`JAY_SCHEDULER_ACTIONS_TOKEN`)을 각각 저장합니다. **Provision Jay scheduler**의 `verify`를 실행한 뒤 Cloudflare가 시작한 `check` 작업에서 두 기기 검증을 확인합니다. 이후 `activate`로 정기 예약을 등록하고 `JAY_PUSH_SCHEDULER=cloudflare`를 설정합니다.
+
 GitHub Actions의 예약 실행은 지연될 수 있고, 공개 저장소에 60일간 활동이 없으면 예약이 비활성화됩니다. 2026년 12월 이후 식단은 새 데이터가 등록될 때까지 발송을 건너뜁니다.

@@ -1,0 +1,35 @@
+name: Provision Jay scheduler
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Install with a validation-only cron, or activate the two daily crons
+        type: choice
+        options: [verify, activate]
+        default: verify
+      account_id:
+        description: Cloudflare account ID
+        type: string
+        required: true
+
+concurrency: jay-table-scheduler-provision
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scheduler/provision.mjs "$JAY_PROVISION_STAGE"
+        env:
+          JAY_PROVISION_STAGE: ${{ inputs.stage }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.JAY_CLOUDFLARE_API_TOKEN }}
+          JAY_ACTIONS_TOKEN: ${{ secrets.JAY_SCHEDULER_ACTIONS_TOKEN }}

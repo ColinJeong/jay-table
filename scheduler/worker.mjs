@@ -20,7 +20,19 @@ export default {
       redirect: 'error',
       body: JSON.stringify({ref: 'main', inputs: {mode}})
     });
-    if (!response.ok) throw new Error(`GitHub dispatch failed (HTTP ${response.status}).`);
+    if (!response.ok) {
+      const {message} = await response.json().catch(() => ({}));
+      const cause = {
+        'Resource not accessible by personal access token': 'token does not have access to dispatch this repository workflow',
+        'Resource not accessible by integration': 'token does not have access to dispatch this repository workflow',
+        'Bad credentials': 'token is invalid or expired',
+        'Not Found': 'token cannot access the workflow',
+        'You have exceeded a secondary rate limit.': 'GitHub rate limit',
+        'API rate limit exceeded': 'GitHub rate limit'
+      }[message];
+      const required = response.headers.get('x-accepted-github-permissions');
+      throw new Error(`GitHub dispatch failed (HTTP ${response.status})${cause ? ': ' + cause : ''}${required === 'actions=write' ? ' (requires Actions write)' : ''}.`);
+    }
     const run = response.status === 200 ? await response.json() : {};
     console.log('GitHub accepted Jay schedule:', mode, run.workflow_run_id ?? 'accepted');
   }

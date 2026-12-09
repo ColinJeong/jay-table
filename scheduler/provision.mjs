@@ -42,10 +42,11 @@ if (stage === 'inspect-run') {
         const outcome = trace.outcome;
         if (!outcome) return;
         clearTimeout(timeout);
-        const entries = [...(trace.logs ?? []).flatMap(log => log.message ?? []), ...(trace.exceptions ?? []).map(error => error.message)];
-        const status = entries.filter(entry => typeof entry === 'string' &&
-          /^(GitHub accepted Jay schedule:|GitHub dispatch failed|Missing Jay schedule configuration)/.test(entry));
-        console.log('Cloudflare Worker outcome:', /^\w+$/.test(outcome) ? outcome : 'unknown', status.join(' '));
+        const result = (trace.logs ?? []).flatMap(log => log.message ?? [])
+          .filter(entry => typeof entry === 'string' && /^GitHub accepted Jay schedule:/.test(entry)).join(' ');
+        const errors = (trace.exceptions ?? []).map(({name, message}) =>
+          `${name ?? 'Error'}: ${message ?? ''}`.replace(/(?:https?|wss):\/\/\S+|[\w-]{25,}/g, '[redacted]').slice(0, 200));
+        console.log('Cloudflare Worker outcome:', /^\w+$/.test(outcome) ? outcome : 'unknown', result, errors.join(' | '));
         resolve();
       });
     });

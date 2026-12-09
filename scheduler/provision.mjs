@@ -7,7 +7,7 @@ if (stage === 'check-token') {
   process.exit(0);
 }
 const {CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, JAY_ACTIONS_TOKEN} = process.env;
-if (!['verify', 'activate'].includes(stage) || !/^[a-f0-9]{32}$/.test(CLOUDFLARE_ACCOUNT_ID ?? '') ||
+if (!['verify', 'activate', 'inspect-run'].includes(stage) || !/^[a-f0-9]{32}$/.test(CLOUDFLARE_ACCOUNT_ID ?? '') ||
     !CLOUDFLARE_API_TOKEN || (stage === 'verify' && !JAY_ACTIONS_TOKEN)) {
   throw new Error('Cloudflare account, deployment token and a valid setup stage are required. The verify stage also needs the GitHub Actions token.');
 }
@@ -26,6 +26,34 @@ async function cloudflare(path, method, body) {
     throw new Error(`Cloudflare ${method} ${path || 'script'} failed (HTTP ${response.status}, codes ${codes.join(', ') || 'none'}).`);
   }
   return data.result;
+}
+
+if (stage === 'inspect-run') {
+  const tail = await cloudflare('/tails', 'POST', '{}');
+  const socket = new WebSocket(tail.url, 'trace-v1');
+  try {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('No scheduled Worker event observed within 6 minutes.')), 360000);
+      socket.addEventListener('open', () => console.log('Connected to Cloudflare Worker live logs.'), {once: true});
+      socket.addEventListener('error', () => { clearTimeout(timeout); reject(new Error('Cloudflare live connection failed.')); }, {once: true});
+      socket.addEventListener('message', async event => {
+        const raw = typeof event.data === 'string' ? event.data : await event.data.text();
+        const trace = JSON.parse(raw);
+        const outcome = trace.outcome;
+        if (!outcome) return;
+        clearTimeout(timeout);
+        const entries = [...(trace.logs ?? []).flatMap(log => log.message ?? []), ...(trace.exceptions ?? []).map(error => error.message)];
+        const status = entries.filter(entry => typeof entry === 'string' &&
+          /^(GitHub accepted Jay schedule:|GitHub dispatch failed|Missing Jay schedule configuration)/.test(entry));
+        console.log('Cloudflare Worker outcome:', /^\w+$/.test(outcome) ? outcome : 'unknown', status.join(' '));
+        resolve();
+      });
+    });
+  } finally {
+    socket.close();
+    await cloudflare(`/tails/${tail.id}`, 'DELETE');
+  }
+  process.exit(0);
 }
 
 if (stage === 'verify') {

@@ -6,7 +6,7 @@ on:
       stage:
         description: Install a validation-only cron, check the GitHub token, or activate daily crons
         type: choice
-        options: [verify, check-token, activate]
+        options: [verify, check-token, inspect-run, activate]
         default: verify
       account_id:
         description: Cloudflare account ID
@@ -22,7 +22,7 @@ jobs:
   configure:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v6
         with:
